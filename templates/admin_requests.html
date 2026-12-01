@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Admin Requests</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="auth-logo">Fit<span>Track</span></div>
+        <a href="/logout" class="nav-login">Logout</a>
+    </header>
+
+    <main class="container">
+
+        <div class="fitness-badge">🛡️ ADMIN PANEL</div>
+
+        <h1>Password Recovery Requests</h1>
+
+        <p>Manage users' password recovery requests.</p>
+
+        <div class="exercise-grid">
+
+            {% for item in requests %}
+
+            <div class="exercise-card">
+
+                <h3>{{ item.username }}</h3>
+
+                <p>Mobile: {{ item.phone }}</p>
+
+                <p>Request Date: {{ item.created_at }}</p>
+
+                <p>Status: {{ item.status }}</p>
+
+                {% if item.status == 'Pending' %}
+
+                <form action="/admin/approve/{{ item.id }}" method="POST">
+                    <button type="submit" class="auth-button">
+                        Approve Request
+                    </button>
+                </form>
+
+                <form action="/admin/reject/{{ item.id }}" method="POST">
+                    <button type="submit" class="auth-button">
+                        Reject Request
+                    </button>
+                </form>
+
+                {% endif %}
+
+            </div>
+
+            {% else %}
+
+            <p>No recovery requests available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</body>
+</html>

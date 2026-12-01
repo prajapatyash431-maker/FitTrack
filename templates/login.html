@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitTrack - Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">Fit<span>Track</span></div>
+
+        <div class="fitness-badge">💪 FITNESS TRACKER</div>
+
+        <h2>Welcome Back!</h2>
+
+        <p class="auth-subtitle">
+            Keep Moving. Keep Growing.
+        </p>
+
+        <form action="/login" method="POST">
+
+            <label>Username</label>
+
+            <input type="text"
+                   name="username"
+                   placeholder="Enter your username"
+                   required>
+
+            <label>Password</label>
+
+            <div class="password-box">
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+
+                <button type="button"
+                        class="eye-btn"
+                        onclick="togglePassword()">
+                    👁
+                </button>
+
+            </div>
+
+            <div class="forgot-password">
+                <a href="/forgot-password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="auth-button">
+                Login to FitTrack
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="/register">Create Account</a>
+        </p>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+
+            let field = document.getElementById("password");
+            let button = document.querySelector(".eye-btn");
+
+            if (field.type === "password") {
+                field.type = "text";
+                button.textContent = "🙈";
+            } else {
+                field.type = "password";
+                button.textContent = "👁";
+            }
+
+        }
+    </script>
+
+</body>
+</html>

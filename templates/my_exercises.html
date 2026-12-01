@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - My Exercises</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/exercises">Exercises</a>
+        <a href="/my-exercises">My Exercises</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="exercise-container">
+
+    <section class="exercise-heading">
+        <div>
+            <p class="welcome-label">YOUR PERSONAL COLLECTION</p>
+            <h2>My Exercises ⭐</h2>
+            <p>All your favourite exercises in one place.</p>
+        </div>
+
+        <a href="/exercises" class="upload-btn">+ Explore Exercises</a>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <h3 class="section-title">Saved Exercises</h3>
+
+    <section class="exercise-grid">
+
+        {% for exercise in exercises %}
+
+        <div class="exercise-card">
+
+            <div class="exercise-media">
+
+                {% if exercise.media_type == 'image' %}
+
+                    <img
+                        src="{{ url_for('static', filename=exercise.media_path) }}"
+                        alt="{{ exercise.exercise_name }}"
+                    >
+
+                {% elif exercise.media_type == 'video' %}
+
+                    <video controls>
+                        <source src="{{ url_for('static', filename=exercise.media_path) }}">
+                        Your browser does not support video playback.
+                    </video>
+
+                {% elif exercise.media_type == 'link' %}
+
+                    <a
+                        href="{{ exercise.video_link }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="video-link"
+                    >
+                        ▶ Watch Exercise Video
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="exercise-info">
+
+                <span class="category-tag">{{ exercise.category }}</span>
+
+                <h3>{{ exercise.exercise_name }}</h3>
+
+                <form
+                    action="/remove-exercise/{{ exercise.id }}"
+                    method="POST"
+                    onsubmit="return confirm('Remove this exercise from your collection?')"
+                >
+
+                    <button type="submit" class="save-btn">
+                        Remove from My Exercises
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-exercises">
+            <h2>⭐ No Saved Exercises</h2>
+            <p>You haven't saved any exercises yet.</p>
+            <a href="/exercises" class="upload-btn">Explore Exercises</a>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

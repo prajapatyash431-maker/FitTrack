@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Edit Running Record</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/running">Running</a>
+        <a href="/history">History</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="running-container">
+
+    <section class="running-heading">
+        <p class="welcome-label">UPDATE YOUR RECORD</p>
+        <h2>Edit Running Record ✏️</h2>
+        <p>Update your running activity details.</p>
+    </section>
+
+    <section class="running-card">
+
+        <form action="/edit-running/{{ record.id }}" method="POST">
+
+            <label>Running Date</label>
+            <input type="date" name="running_date"
+                   value="{{ record.running_date }}" required>
+
+            <label>Number of Rounds</label>
+            <input type="number" name="rounds"
+                   value="{{ record.rounds }}" min="0" required>
+
+            <label>Distance Per Round (Metres)</label>
+            <input type="number" name="round_distance"
+                   value="{{ record.round_distance }}" min="1" required>
+
+            <label>Total Running Time</label>
+            <input type="time" name="running_time"
+                   value="{{ record.running_time or '' }}">
+
+            <div class="rest-day-option">
+                <input type="checkbox" name="is_rest_day"
+                       id="is_rest_day" value="1"
+                       {% if record.is_rest_day %}checked{% endif %}>
+                <label for="is_rest_day">Today is my Rest Day</label>
+            </div>
+
+            <button type="submit">Update Record</button>
+
+        </form>
+
+    </section>
+
+    <a href="/history">← Back to Running History</a>
+
+</main>
+
+</body>
+</html>

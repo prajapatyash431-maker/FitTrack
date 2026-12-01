@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Exercise Library</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        {% if session.get('user_id') %}
+            <a href="/dashboard">Dashboard</a>
+            <a href="/exercises">Exercises</a>
+            <a href="/my-exercises">My Exercises</a>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/">Home</a>
+            <a href="/exercises">Exercises</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="exercise-container">
+
+    <section class="exercise-heading">
+        <div>
+            <p class="welcome-label">EXPLORE & TRAIN</p>
+            <h2>Exercise Library 💪</h2>
+            <p>Discover exercises and build your own fitness collection.</p>
+        </div>
+
+        {% if session.get('user_id') %}
+            <a href="/upload-exercise" class="upload-btn">+ Upload Exercise</a>
+        {% else %}
+            <a href="/login" class="upload-btn">Login to Upload</a>
+        {% endif %}
+    </section>
+
+    <div class="exercise-filter">
+        <button class="filter-btn active" onclick="filterExercises('all', this)">All Exercises</button>
+        <button class="filter-btn" onclick="filterExercises('ground', this)">Ground Exercise</button>
+        <button class="filter-btn" onclick="filterExercises('home', this)">Home Exercise</button>
+    </div>
+
+    <h3 class="section-title">Explore Exercises</h3>
+
+    <section class="exercise-grid">
+
+        {% for exercise in exercises %}
+
+        <div class="exercise-card"
+             data-category="{{ exercise.category|lower|replace(' exercise', '') }}">
+
+            <div class="exercise-media">
+
+                {% if exercise.media_type == 'image' %}
+                    <img
+                        src="{{ url_for('static', filename=exercise.media_path) }}"
+                        alt="{{ exercise.exercise_name }}"
+                    >
+
+                {% elif exercise.media_type == 'video' %}
+                    <video controls>
+                        <source src="{{ url_for('static', filename=exercise.media_path) }}">
+                    </video>
+
+                {% elif exercise.media_type == 'link' %}
+                    <a href="{{ exercise.video_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="video-link">
+                        ▶ Watch Exercise Video
+                    </a>
+                {% endif %}
+
+            </div>
+
+            <div class="exercise-info">
+
+                <span class="category-tag">{{ exercise.category }}</span>
+
+                <h3>{{ exercise.exercise_name }}</h3>
+
+                {% if session.get('user_id') %}
+                    <form action="/save-exercise/{{ exercise.id }}" method="POST">
+                        <button type="submit" class="save-btn">☆ Save Exercise</button>
+                    </form>
+                {% else %}
+                    <a href="/login" class="save-btn">Login to Save</a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-exercises">
+            <h2>🏋️ No Exercises Yet</h2>
+            <p>Be the first to upload an exercise!</p>
+
+            {% if session.get('user_id') %}
+                <a href="/upload-exercise" class="upload-btn">Upload Exercise</a>
+            {% else %}
+                <a href="/login" class="upload-btn">Login to Upload</a>
+            {% endif %}
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<script>
+function filterExercises(category, button) {
+
+    const cards = document.querySelectorAll(".exercise-card");
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    cards.forEach(card => {
+        if (category === "all" || card.dataset.category === category) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Upload Exercise</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/exercises">Exercises</a>
+        <a href="/my-exercises">My Exercises</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="upload-container">
+
+    <h2>Upload New Exercise 💪</h2>
+    <p>Share an exercise with the FitTrack community.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/upload-exercise" method="POST" enctype="multipart/form-data">
+
+        <label>Exercise Name</label>
+        <input
+            type="text"
+            name="exercise_name"
+            placeholder="Enter exercise name"
+            maxlength="100"
+            required
+        >
+
+        <label>Exercise Category</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="Ground Exercise">Ground Exercise</option>
+            <option value="Home Exercise">Home Exercise</option>
+        </select>
+
+        <label>Choose Media Type</label>
+        <select name="media_type" id="media_type" onchange="changeMedia()" required>
+            <option value="">Select Media Type</option>
+            <option value="image">Photo</option>
+            <option value="video">Video</option>
+            <option value="link">Video Link</option>
+        </select>
+
+        <div id="image_field" style="display:none;">
+            <label>Upload Exercise Photo</label>
+            <input
+                type="file"
+                id="image"
+                name="image"
+                accept=".jpg,.jpeg,.png,.gif,.webp"
+            >
+        </div>
+
+        <div id="video_field" style="display:none;">
+            <label>Upload Exercise Video</label>
+            <input
+                type="file"
+                id="video"
+                name="video"
+                accept=".mp4,.mov,.avi,.webm"
+            >
+        </div>
+
+        <div id="link_field" style="display:none;">
+            <label>Paste Video Link</label>
+            <input
+                type="url"
+                id="video_link"
+                name="video_link"
+                placeholder="https://example.com/video"
+            >
+        </div>
+
+        <button type="submit">Upload Exercise</button>
+
+    </form>
+
+    <a href="/exercises">← Back to Exercise Library</a>
+
+</main>
+
+<script>
+function changeMedia() {
+
+    const type = document.getElementById("media_type").value;
+
+    const imageField = document.getElementById("image_field");
+    const videoField = document.getElementById("video_field");
+    const linkField = document.getElementById("link_field");
+
+    const imageInput = document.getElementById("image");
+    const videoInput = document.getElementById("video");
+    const linkInput = document.getElementById("video_link");
+
+    imageField.style.display = "none";
+    videoField.style.display = "none";
+    linkField.style.display = "none";
+
+    imageInput.required = false;
+    videoInput.required = false;
+    linkInput.required = false;
+
+    imageInput.value = "";
+    videoInput.value = "";
+    linkInput.value = "";
+
+    if (type === "image") {
+        imageField.style.display = "block";
+        imageInput.required = true;
+    }
+    else if (type === "video") {
+        videoField.style.display = "block";
+        videoInput.required = true;
+    }
+    else if (type === "link") {
+        linkField.style.display = "block";
+        linkInput.required = true;
+    }
+}
+</script>
+
+</body>
+</html>

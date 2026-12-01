@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Manage Users</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="auth-logo">Fit<span>Track</span></div>
+        <a href="/admin/dashboard" class="nav-login">Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+
+        <div class="fitness-badge">🛡️ ADMIN PANEL</div>
+
+        <h1>Registered Users</h1>
+        <p>View all FitTrack registered accounts.</p>
+
+        <div class="exercise-grid">
+
+            {% for user in users %}
+
+            <div class="exercise-card">
+
+                <h3>{{ user.full_name }}</h3>
+
+                <p>Username: {{ user.username }}</p>
+
+                <p>Phone: {{ user.phone }}</p>
+
+                <p>Joined: {{ user.created_at }}</p>
+
+            </div>
+
+            {% else %}
+
+            <p>No registered users found.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</body>
+</html>

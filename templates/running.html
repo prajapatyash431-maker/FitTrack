@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Running Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/exercises">Exercises</a>
+        <a href="/running">Running</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="running-container">
+
+    <section class="running-heading">
+        <p class="welcome-label">TRACK YOUR PROGRESS</p>
+        <h2>Running Tracker 🏃‍♂️</h2>
+        <p>Every round takes you one step closer to your goal.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="running-card">
+
+        <h3>Today's Running</h3>
+
+        <form action="/running" method="POST">
+
+            <label>Running Date</label>
+            <input
+                type="date"
+                name="running_date"
+                id="running_date"
+                required
+            >
+
+            <label>Number of Rounds</label>
+            <input
+                type="number"
+                name="rounds"
+                id="rounds"
+                min="0"
+                step="1"
+                placeholder="Enter completed rounds"
+                oninput="calculateDistance()"
+                required
+            >
+
+            <label>Distance Per Round (Metres)</label>
+            <input
+                type="number"
+                name="round_distance"
+                id="round_distance"
+                value="{{ round_distance|default(400) }}"
+                min="1"
+                step="1"
+                oninput="calculateDistance()"
+                required
+            >
+
+            <div class="distance-preview">
+                <p>Total Running Distance</p>
+                <h2 id="distance">0 KM</h2>
+            </div>
+
+            <label>Total Running Time (Optional)</label>
+            <input
+                type="time"
+                name="running_time"
+                id="running_time"
+            >
+
+            <div class="rest-day-option">
+                <input
+                    type="checkbox"
+                    name="is_rest_day"
+                    id="is_rest_day"
+                    value="1"
+                    onchange="toggleRestDay()"
+                >
+
+                <label for="is_rest_day">Today is my Rest Day</label>
+            </div>
+
+            <button type="submit">Save Running Record</button>
+
+        </form>
+
+    </section>
+
+    <div class="running-links">
+        <a href="/history">📊 View Running History</a>
+        <a href="/goals">🎯 View Daily Goals</a>
+    </div>
+
+</main>
+
+<script>
+
+function calculateDistance() {
+
+    const rounds = Number(document.getElementById("rounds").value) || 0;
+    const distance = Number(document.getElementById("round_distance").value) || 0;
+
+    const total = rounds * distance;
+    const km = (total / 1000).toFixed(2);
+
+    document.getElementById("distance").innerText = km + " KM";
+}
+
+function toggleRestDay() {
+
+    const restDay = document.getElementById("is_rest_day").checked;
+
+    const rounds = document.getElementById("rounds");
+    const distance = document.getElementById("round_distance");
+    const time = document.getElementById("running_time");
+
+    rounds.disabled = restDay;
+    distance.disabled = restDay;
+    time.disabled = restDay;
+
+    rounds.required = !restDay;
+    distance.required = !restDay;
+
+    if (restDay) {
+        rounds.value = 0;
+        time.value = "";
+        document.getElementById("distance").innerText = "0 KM";
+    } else {
+        calculateDistance();
+    }
+}
+
+function setTodayDate() {
+
+    const today = new Date();
+
+    const localDate = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    const dateInput = document.getElementById("running_date");
+
+    dateInput.value = localDate;
+    dateInput.max = localDate;
+}
+
+setTodayDate();
+calculateDistance();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitTrack - Your Fitness Journey</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="home-page">
+
+    <header class="home-header">
+
+        <a href="/" class="home-logo">Fit<span>Track</span></a>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/exercises">Exercises</a>
+            <a href="/login" class="nav-login">Login</a>
+            <a href="/register" class="nav-register">Register</a>
+        </nav>
+
+    </header>
+
+
+    <main class="home-container">
+
+        <section class="home-hero">
+
+            <div class="hero-content">
+
+                <div class="hero-badge">
+                    ⚡ YOUR PERSONAL FITNESS TRACKER
+                </div>
+
+                <h1>
+                    Build Your<br>
+                    <span>Stronger Self.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Track your running, discover new exercises,
+                    set daily goals and keep improving every day.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="/register" class="primary-btn">
+                        Get Started →
+                    </a>
+
+                    <a href="/exercises" class="secondary-btn">
+                        Explore Exercises
+                    </a>
+
+                </div>
+
+                <p class="hero-login">
+                    Already have an account?
+                    <a href="/login">Login here</a>
+                </p>
+
+            </div>
+
+
+            <div class="hero-visual">
+
+                <div class="visual-card">
+
+                    <div class="visual-top">
+                        <span>YOUR FITNESS JOURNEY</span>
+                        <span>🏃</span>
+                    </div>
+
+                    <div class="runner-icon">🏃‍♂️</div>
+
+                    <h2>Stay Active.</h2>
+                    <h2 class="blue-text">Stay Consistent.</h2>
+
+                    <div class="visual-line"></div>
+
+                    <div class="visual-bottom">
+                        <div>
+                            <strong>RUN</strong>
+                            <span>Track Distance</span>
+                        </div>
+
+                        <div>
+                            <strong>TRAIN</strong>
+                            <span>Explore Exercises</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="home-features">
+
+            <div class="home-feature">
+                <span>🏃</span>
+                <div>
+                    <h3>Running Tracker</h3>
+                    <p>Track your rounds and distance.</p>
+                </div>
+            </div>
+
+            <div class="home-feature">
+                <span>💪</span>
+                <div>
+                    <h3>Exercise Library</h3>
+                    <p>Discover and save exercises.</p>
+                </div>
+            </div>
+
+            <div class="home-feature">
+                <span>🎯</span>
+                <div>
+                    <h3>Daily Goals</h3>
+                    <p>Set your personal fitness targets.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="home-footer">
+        FitTrack © 2026 | Every Step Counts.
+    </footer>
+
+</body>
+</html>

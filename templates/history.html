@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Running History</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/running">Running</a>
+        <a href="/exercises">Exercises</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="history-container">
+
+    <section class="history-heading">
+        <p class="welcome-label">YOUR PROGRESS</p>
+        <h2>Running History 📊</h2>
+        <p>Every record tells a story of your progress.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="history-summary">
+
+        <div class="history-stat">
+            <span>🏃</span>
+            <p>Total Distance</p>
+            <h2>{{ "%.2f"|format(total_distance) }} KM</h2>
+        </div>
+
+        <div class="history-stat">
+            <span>🔄</span>
+            <p>Total Rounds</p>
+            <h2>{{ total_rounds }}</h2>
+        </div>
+
+        <div class="history-stat">
+            <span>📅</span>
+            <p>Active Days</p>
+            <h2>{{ active_days }}</h2>
+        </div>
+
+    </section>
+
+    <section class="history-table-section">
+
+        <h3>All Running Records</h3>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Rounds</th>
+                        <th>Distance</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>
+                            {{ record.running_date.strftime('%d-%m-%Y') if record.running_date.strftime is defined else record.running_date }}
+                        </td>
+
+                        <td>{{ record.rounds }}</td>
+
+                        <td>
+                            {{ "%.2f"|format(record.rounds * record.round_distance / 1000) }} KM
+                        </td>
+
+                        <td>
+                            {{ record.running_time or 'N/A' }}
+                        </td>
+
+                        <td>
+                            {% if record.is_rest_day %}
+                                <span class="rest-badge">Rest Day</span>
+                            {% else %}
+                                <span class="completed-badge">Completed</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="history-actions">
+
+                            <a href="/edit-running/{{ record.id }}">Edit</a>
+
+                            <form
+                                action="/delete-running/{{ record.id }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete this running record?')"
+                            >
+                                <button type="submit">Delete</button>
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No running records found. Start tracking your running!
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <a href="/running" class="history-back">+ Add Running Record</a>
+
+</main>
+
+</body>
+</html>

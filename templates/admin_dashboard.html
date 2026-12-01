@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="auth-logo">Fit<span>Track</span></div>
+        <a href="/logout" class="nav-login">Logout</a>
+    </header>
+
+    <main class="container">
+
+        <div class="fitness-badge">🛡️ ADMIN PANEL</div>
+
+        <h1>Admin Dashboard</h1>
+
+        <p>Manage FitTrack and its users.</p>
+
+        <section class="exercise-grid">
+
+            <div class="exercise-card">
+                <h3>Total Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+
+            <div class="exercise-card">
+                <h3>Total Exercises</h3>
+                <p>{{ total_exercises }}</p>
+            </div>
+
+            <div class="exercise-card">
+                <h3>Pending Recovery Requests</h3>
+                <p>{{ pending_requests }}</p>
+            </div>
+
+        </section>
+
+        <section class="exercise-grid">
+
+            <div class="exercise-card">
+                <h3>Recovery Requests</h3>
+                <p>Review users' password recovery requests.</p>
+                <a href="/admin/requests" class="auth-button">
+                    View Requests
+                </a>
+            </div>
+
+            <div class="exercise-card">
+                <h3>User Management</h3>
+                <p>View registered FitTrack users.</p>
+                <a href="/admin/users" class="auth-button">
+                    View Users
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

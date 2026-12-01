@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Admin Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">Fit<span>Track</span></div>
+
+        <div class="fitness-badge">🛡️ ADMIN ACCESS</div>
+
+        <h2>Admin Login</h2>
+
+        <p class="auth-subtitle">Sign in to manage FitTrack.</p>
+
+        <form action="/admin/login" method="POST">
+
+            <label>Admin Username</label>
+            <input type="text" name="username"
+                   placeholder="Enter admin username" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter admin password" required>
+
+            <button type="submit" class="auth-button">
+                Login as Admin
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            <a href="/login">Back to User Login</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

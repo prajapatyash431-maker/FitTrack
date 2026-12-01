@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Settings</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Fit<span style="color:white;">Track</span></h1>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/exercises">Exercises</a>
+        <a href="/running">Running</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="settings-container">
+
+    <section class="settings-heading">
+        <p class="welcome-label">PERSONALIZE YOUR EXPERIENCE</p>
+        <h2>Settings ⚙️</h2>
+        <p>Manage your account and fitness preferences.</p>
+    </section>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Running Preferences -->
+    <section class="settings-card">
+
+        <h3>🏃 Running Preferences</h3>
+
+        <form action="/settings" method="POST">
+
+            <label for="round_distance">Distance Per Round (Metres)</label>
+
+            <input
+                type="number"
+                id="round_distance"
+                name="round_distance"
+                min="1"
+                value="{{ round_distance if round_distance else 400 }}"
+                required
+            >
+
+            <small>
+                Default distance is 400 metres. Change it according to your running track.
+            </small>
+
+            <button type="submit">Save Preferences</button>
+
+        </form>
+
+    </section>
+
+    <!-- Account Information -->
+    <section class="settings-card">
+
+        <h3>👤 Account Information</h3>
+
+        <div class="account-detail">
+            <span>Full Name</span>
+            <strong>{{ full_name }}</strong>
+        </div>
+
+        <div class="account-detail">
+            <span>Username</span>
+            <strong>{{ username }}</strong>
+        </div>
+
+        <div class="account-detail">
+            <span>Phone Number</span>
+            <strong>{{ phone }}</strong>
+        </div>
+
+    </section>
+
+    <!-- Account Actions -->
+    <section class="settings-card">
+
+        <h3>🔐 Account Actions</h3>
+
+        <a href="/change-password" class="settings-link">
+            Change Password →
+        </a>
+
+        <a href="/logout" class="settings-link logout-link">
+            Logout from FitTrack →
+        </a>
+
+    </section>
+
+    <a href="/dashboard">← Back to Dashboard</a>
+
+</main>
+
+</body>
+</html>

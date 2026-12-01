@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitTrack - Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Fit<span style="color:white;">Track</span></h1>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/exercises">Exercises</a>
+            <a href="/settings">Settings</a>
+            <a href="/logout">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="welcome-section">
+            <div>
+                <p class="welcome-label">YOUR FITNESS SPACE</p>
+
+                <h2>Welcome back, {{ name }}! 👋</h2>
+
+                <p>Stay consistent. Every step counts.</p>
+            </div>
+
+            <div class="welcome-icon">🏃‍♂️</div>
+        </section>
+
+        <h3 class="section-title">Your Activity</h3>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">🏃</div>
+                <p>Total Distance</p>
+                <h2>{{ stats.total_distance|round(2) }} KM</h2>
+                <span>Keep moving!</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔄</div>
+                <p>Total Rounds</p>
+                <h2>{{ stats.total_rounds }}</h2>
+                <span>Rounds completed</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"
+                     onclick="showBestStreak()"
+                     style="cursor:pointer;">
+                    🔥
+                </div>
+
+                <p>Current Streak</p>
+                <h2>{{ current_streak }} Days</h2>
+
+                <span id="streak-message">Build your streak</span>
+            </div>
+
+        </section>
+
+        <h3 class="section-title">Your Fitness Journey</h3>
+
+        <section class="feature-grid">
+
+            <a href="/running" class="feature-card">
+                <div class="feature-icon">🏃‍♂️</div>
+                <h3>Running Tracker</h3>
+                <p>Track your rounds and running distance.</p>
+                <span>Start Running →</span>
+            </a>
+
+            <a href="/exercises" class="feature-card">
+                <div class="feature-icon">💪</div>
+                <h3>Exercise Library</h3>
+                <p>Discover and explore different exercises.</p>
+                <span>Explore Exercises →</span>
+            </a>
+
+            <a href="/my-exercises" class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>My Exercises</h3>
+                <p>Access your personally saved exercises.</p>
+                <span>View Collection →</span>
+            </a>
+
+            <a href="/goals" class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Daily Goals</h3>
+                <p>Set your daily fitness targets.</p>
+                <span>Manage Goals →</span>
+            </a>
+
+            <a href="/history" class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Running History</h3>
+                <p>Check your previous running records.</p>
+                <span>View History →</span>
+            </a>
+
+            <a href="/settings" class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <h3>Settings</h3>
+                <p>Customize your personal preferences.</p>
+                <span>Open Settings →</span>
+            </a>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>FitTrack © 2026 | Stay Active. Stay Strong.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        function showBestStreak() {
+            document.getElementById("streak-message").textContent =
+                "Best Streak: {{ best_streak }} Days";
+        }
+    </script>
+
+</body>
+</html>
