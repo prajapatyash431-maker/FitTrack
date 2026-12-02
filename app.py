@@ -647,18 +647,24 @@ def register():
                 hashed_password
             ))
 
+            user_id = cursor.lastrowid
+
             conn.commit()
 
         finally:
             cursor.close()
             conn.close()
 
-        flash("Registration successful! Please login.", "success")
+        session.clear()
 
-        return redirect("/login")
+        session["user_id"] = user_id
+        session["full_name"] = full_name
+
+        flash("Registration successful! Welcome to FitTrack!", "success")
+
+        return redirect("/dashboard")
 
     return render_template("register.html")
-
 
 # =====================================
 # LOGIN
@@ -727,47 +733,75 @@ def dashboard():
         stats = cursor.fetchone()
 
         cursor.execute("""
-            SELECT DISTINCT running_date
+            SELECT
+                running_date,
+                MAX(is_rest_day) AS is_rest_day,
+                MAX(
+                    CASE
+                        WHEN is_rest_day=FALSE AND rounds > 0
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS is_running
             FROM running_records
             WHERE user_id=%s
-            AND is_rest_day=FALSE
-            AND rounds > 0
+            GROUP BY running_date
             ORDER BY running_date DESC
         """, (session["user_id"],))
 
-        active_dates = {
-            row["running_date"] for row in cursor.fetchall()
-        }
+        records = cursor.fetchall()
 
     finally:
         cursor.close()
         conn.close()
 
+    # Separate running and rest dates
+    running_dates = set()
+    rest_dates = set()
+
+    for row in records:
+
+        if row["is_running"]:
+            running_dates.add(row["running_date"])
+
+        elif row["is_rest_day"]:
+            rest_dates.add(row["running_date"])
+
+    # Both running and rest days maintain continuity
+    valid_dates = running_dates | rest_dates
+
     today = date.today()
 
+    # Calculate Current Streak
     current_streak = 0
     check_date = today
 
-    if check_date not in active_dates:
+    if check_date not in valid_dates:
         check_date = today - timedelta(days=1)
 
-    while check_date in active_dates:
-        current_streak += 1
+    while check_date in valid_dates:
+
+        if check_date in running_dates:
+            current_streak += 1
+
         check_date -= timedelta(days=1)
 
+    # Calculate Best Streak
     best_streak = 0
     streak = 0
     previous_date = None
 
-    for running_date in sorted(active_dates):
+    for running_date in sorted(valid_dates):
 
         if (
             previous_date is not None
             and (running_date - previous_date).days == 1
         ):
-            streak += 1
+            if running_date in running_dates:
+                streak += 1
+
         else:
-            streak = 1
+            streak = 1 if running_date in running_dates else 0
 
         best_streak = max(best_streak, streak)
         previous_date = running_date
@@ -781,7 +815,6 @@ def dashboard():
         current_streak=current_streak,
         best_streak=best_streak
     )
-
 
 # =====================================
 # EXERCISE LIBRARY
@@ -1161,7 +1194,6 @@ def remove_exercise(exercise_id):
 
     return redirect("/my-exercises")
 
-
 # =====================================
 # RUNNING TRACKER
 # =====================================
@@ -1169,6 +1201,24 @@ def remove_exercise(exercise_id):
 @app.route("/running", methods=["GET", "POST"])
 @login_required
 def running():
+
+    conn = get_user_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Fetch user's saved running distance
+        cursor.execute("""
+            SELECT round_distance
+            FROM user_settings
+            WHERE user_id=%s
+        """, (session["user_id"],))
+
+        setting = cursor.fetchone()
+        default_distance = setting[0] if setting else 400
+
+    finally:
+        cursor.close()
+        conn.close()
 
     if request.method == "POST":
 
@@ -1181,9 +1231,7 @@ def running():
                 else int(request.form.get("rounds", 0))
             )
 
-            round_distance = int(
-                request.form.get("round_distance", 400)
-            )
+            round_distance = default_distance
 
         except (ValueError, TypeError):
             flash("Please enter valid running details!", "error")
@@ -1230,62 +1278,9 @@ def running():
         flash("Running record saved successfully!", "success")
         return redirect("/history")
 
-    return render_template("running.html")
-
-
-# =====================================
-# RUNNING HISTORY
-# =====================================
-
-@app.route("/history")
-@login_required
-def history():
-
-    conn = get_user_connection()
-    cursor = conn.cursor(dictionary=True)
-
-    try:
-        cursor.execute("""
-            SELECT *
-            FROM running_records
-            WHERE user_id=%s
-            ORDER BY running_date DESC, id DESC
-        """, (session["user_id"],))
-
-        records = cursor.fetchall()
-
-        cursor.execute("""
-            SELECT
-                COALESCE(SUM(
-                    CASE WHEN is_rest_day=FALSE THEN rounds ELSE 0 END
-                ), 0) AS total_rounds,
-
-                COALESCE(SUM(
-                    CASE WHEN is_rest_day=FALSE
-                    THEN rounds * round_distance ELSE 0 END
-                ), 0) / 1000 AS total_distance,
-
-                COUNT(DISTINCT CASE
-                    WHEN is_rest_day=FALSE AND rounds > 0
-                    THEN running_date
-                END) AS active_days
-
-            FROM running_records
-            WHERE user_id=%s
-        """, (session["user_id"],))
-
-        summary = cursor.fetchone()
-
-    finally:
-        cursor.close()
-        conn.close()
-
     return render_template(
-        "history.html",
-        records=records,
-        total_rounds=summary["total_rounds"],
-        total_distance=summary["total_distance"],
-        active_days=summary["active_days"]
+        "running.html",
+        round_distance=default_distance
     )
 
 
