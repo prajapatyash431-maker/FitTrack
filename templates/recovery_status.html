@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Recovery Status</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .status-result {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            text-align: center;
+        }
+
+        .reset-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .pending { color: #d97706; }
+        .approved { color: #16a34a; }
+        .rejected { color: #dc2626; }
+    </style>
+</head>
+
+<body class="auth-page">
+
+<div class="auth-card">
+
+    <div class="auth-logo">Fit<span>Track</span></div>
+
+    <div class="fitness-badge">🔐 RECOVERY STATUS</div>
+
+    <h2>Check Request Status</h2>
+
+    <p class="auth-subtitle">
+        Enter your registered account details.
+    </p>
+
+    <form method="POST">
+
+        <label>Username</label>
+        <input type="text" name="username"
+               placeholder="Enter username" required>
+
+        <label>Registered Mobile Number</label>
+        <input type="tel" name="phone"
+               placeholder="Enter mobile number" required>
+
+        <button type="submit" class="auth-button">
+            Check Status
+        </button>
+
+    </form>
+
+    {% if recovery %}
+
+    <div class="status-result">
+
+        {% if recovery.status == 'Pending' %}
+
+            <h3 class="pending">⏳ Request Pending</h3>
+            <p>Your request is waiting for admin approval.</p>
+
+        {% elif recovery.status == 'Approved' %}
+
+            {% if reset_link %}
+
+                <h3 class="approved">✅ Request Approved</h3>
+                <p>Your password reset is ready.</p>
+
+                <a href="{{ reset_link }}" class="reset-btn">
+                    Reset Password
+                </a>
+
+            {% else %}
+
+                <h3 class="pending">⚠️ Link Expired</h3>
+                <p>Please submit a new recovery request.</p>
+
+                <a href="/forgot-password" class="reset-btn">
+                    Submit New Request
+                </a>
+
+            {% endif %}
+
+        {% elif recovery.status == 'Rejected' %}
+
+            <h3 class="rejected">❌ Request Rejected</h3>
+            <p>Please contact the administrator if you need help.</p>
+
+            <a href="/forgot-password" class="reset-btn">
+                Submit New Request
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    <p class="auth-footer">
+        <a href="/login">Back to Login</a>
+    </p>
+
+</div>
+
+</body>
+</html>

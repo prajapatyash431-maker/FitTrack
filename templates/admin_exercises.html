@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitTrack - Manage Exercises</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+
+        <div class="admin-logo">Fit<span>Track</span></div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <a href="/admin/dashboard" class="sidebar-link">
+            ▦ Dashboard
+        </a>
+
+        <a href="/admin/users" class="sidebar-link">
+            👥 Manage Users
+        </a>
+
+        <a href="/admin/exercises" class="sidebar-link active">
+            💪 Manage Exercises
+        </a>
+
+        <a href="/admin/requests" class="sidebar-link">
+            🔑 Recovery Requests
+        </a>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <a href="/admin/logout" class="sidebar-link">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <div class="admin-topbar">
+
+            <div>
+                <h1>Manage Exercises</h1>
+
+                <p class="admin-subtitle">
+                    View and manage all exercises in FitTrack.
+                </p>
+            </div>
+
+            <div class="admin-badge">
+                🛡️ ADMINISTRATOR
+            </div>
+
+        </div>
+
+
+        <section class="admin-card">
+
+            <h2>💪 Exercise Library</h2>
+
+            <p style="margin-bottom: 20px;">
+                Manage all uploaded exercises.
+            </p>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Exercise Name</th>
+                            <th>Category</th>
+                            <th>Media Type</th>
+                            <th>Uploaded By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for exercise in exercises %}
+
+                        <tr>
+                            <td>{{ exercise.id }}</td>
+
+                            <td>{{ exercise.exercise_name }}</td>
+
+                            <td>{{ exercise.category }}</td>
+
+                            <td>{{ exercise.media_type }}</td>
+
+                            <td>
+                                {% if exercise.uploader_name %}
+                                    {{ exercise.uploader_name }}<br>
+                                    <small>@{{ exercise.uploader_username }}</small>
+                                {% else %}
+                                    <span>Unknown / Deleted User</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form action="{{ url_for('delete_exercise', exercise_id=exercise.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this exercise? It will also be removed from all users collections.');">
+
+                                    <button type="submit" class="admin-btn admin-btn-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">No exercises available.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

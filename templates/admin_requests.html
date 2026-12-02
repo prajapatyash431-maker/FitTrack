@@ -4,67 +4,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FitTrack - Admin Requests</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>FitTrack - Recovery Requests</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 </head>
 
 <body>
 
-    <header class="navbar">
-        <div class="auth-logo">Fit<span>Track</span></div>
-        <a href="/logout" class="nav-login">Logout</a>
-    </header>
+<div class="admin-layout">
 
-    <main class="container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
 
-        <div class="fitness-badge">🛡️ ADMIN PANEL</div>
+        <div class="admin-logo">Fit<span>Track</span></div>
 
-        <h1>Password Recovery Requests</h1>
+        <div class="sidebar-label">MAIN MENU</div>
 
-        <p>Manage users' password recovery requests.</p>
+        <a href="/admin/dashboard" class="sidebar-link">
+            ▦ Dashboard
+        </a>
 
-        <div class="exercise-grid">
+        <a href="/admin/users" class="sidebar-link">
+            👥 Manage Users
+        </a>
+        
+        <a href="/admin/exercises" class="sidebar-link">
+            💪 Manage Exercises
+        </a>
 
-            {% for item in requests %}
+        <a href="/admin/requests" class="sidebar-link active">
+            🔑 Recovery Requests
+        </a>
 
-            <div class="exercise-card">
+        <div class="sidebar-label">ACCOUNT</div>
 
-                <h3>{{ item.username }}</h3>
+        <a href="/logout" class="sidebar-link">
+            ↪ Logout
+        </a>
 
-                <p>Mobile: {{ item.phone }}</p>
+    </aside>
 
-                <p>Request Date: {{ item.created_at }}</p>
 
-                <p>Status: {{ item.status }}</p>
+    <!-- Main Content -->
+    <main class="admin-main">
 
-                {% if item.status == 'Pending' %}
+        <div class="admin-topbar">
 
-                <form action="/admin/approve/{{ item.id }}" method="POST">
-                    <button type="submit" class="auth-button">
-                        Approve Request
-                    </button>
-                </form>
+            <div>
+                <h1>Recovery Requests</h1>
 
-                <form action="/admin/reject/{{ item.id }}" method="POST">
-                    <button type="submit" class="auth-button">
-                        Reject Request
-                    </button>
-                </form>
-
-                {% endif %}
-
+                <p class="admin-subtitle">
+                    Review and manage password recovery requests.
+                </p>
             </div>
 
-            {% else %}
-
-            <p>No recovery requests available.</p>
-
-            {% endfor %}
+            <div class="admin-badge">
+                🛡️ ADMINISTRATOR
+            </div>
 
         </div>
 
+
+        <section class="admin-card">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div style="
+            background:#172554;
+            color:#bfdbfe;
+            padding:15px;
+            border-radius:10px;
+            margin-bottom:20px;
+            word-break:break-all;
+        ">
+            {{ message }}
+
+            {% if 'http' in message %}
+                <br><br>
+                <a href="{{ message.split(': ', 1)[-1] }}"
+                    target="_blank"
+                    style="color:#a5b4fc;">
+                        Open Password Reset Link
+                </a>
+                   target="_blank"
+                   style="color:#a5b4fc;">
+                    Open Password Reset Link
+                </a>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endwith %}
+            
+
+            <h2>All Recovery Requests</h2>
+
+            <p style="margin-bottom:20px;">
+                Verify the user's identity before approving a request.
+            </p>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Mobile</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in requests %}
+
+                        <tr>
+
+                            <td>{{ item.username }}</td>
+
+                            <td>{{ item.phone }}</td>
+
+                            <td>{{ item.created_at }}</td>
+
+                            <td>
+
+                                {% if item.status == 'Pending' %}
+                                    <span class="status status-pending">Pending</span>
+
+                                {% elif item.status == 'Approved' %}
+
+                                    <span class="status status-approved">Approved</span>
+
+                                {% elif item.status == 'Completed' %}
+
+                                    <span class="status status-approved">Completed</span>
+
+                                {% else %}
+
+                                    <span class="status status-rejected">Rejected</span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if item.status == 'Pending' %}
+
+                                    <form action="/admin/approve/{{ item.id }}"
+                                        method="POST"
+                                        class="admin-form"
+                                        onsubmit="return confirm('Approve this recovery request?');">
+
+                                        <button type="submit" class="admin-btn admin-btn-success">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form action="/admin/reject/{{ item.id }}"
+                                        method="POST"
+                                        class="admin-form"
+                                        onsubmit="return confirm('Reject this recovery request?');">
+
+                                        <button type="submit" class="admin-btn admin-btn-danger">
+                                            Reject
+                                        </button>
+                                    </form>
+
+                                {% elif item.status == 'Approved' %}
+
+                                    <span class="status status-approved">Approved</span>
+
+                                {% elif item.status == 'Rejected' %}
+
+                                    <span class="status status-rejected">Rejected</span>
+
+                                {% elif item.status == 'Completed' %}
+
+                                    <span class="status status-approved">Completed</span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" style="text-align:center;">
+                                No recovery requests available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
     </main>
+
+</div>
 
 </body>
 </html>

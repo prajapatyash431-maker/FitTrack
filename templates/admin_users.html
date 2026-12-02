@@ -4,50 +4,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>FitTrack - Manage Users</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 </head>
 
 <body>
 
-    <header class="navbar">
-        <div class="auth-logo">Fit<span>Track</span></div>
-        <a href="/admin/dashboard" class="nav-login">Back to Dashboard</a>
-    </header>
+<div class="admin-layout">
 
-    <main class="container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
 
-        <div class="fitness-badge">🛡️ ADMIN PANEL</div>
+        <div class="admin-logo">Fit<span>Track</span></div>
 
-        <h1>Registered Users</h1>
-        <p>View all FitTrack registered accounts.</p>
+        <div class="sidebar-label">MAIN MENU</div>
 
-        <div class="exercise-grid">
+        <a href="/admin/dashboard" class="sidebar-link">
+            ▦ Dashboard
+        </a>
 
-            {% for user in users %}
+        <a href="/admin/users" class="sidebar-link active">
+            👥 Manage Users
+        </a>
 
-            <div class="exercise-card">
+        <a href="/admin/exercises" class="sidebar-link">
+            💪 Manage Exercises
+        </a>
 
-                <h3>{{ user.full_name }}</h3>
+        <a href="/admin/requests" class="sidebar-link">
+            🔑 Recovery Requests
+        </a>
 
-                <p>Username: {{ user.username }}</p>
+        <div class="sidebar-label">ACCOUNT</div>
 
-                <p>Phone: {{ user.phone }}</p>
+        <a href="/admin/logout" class="sidebar-link">
+            ↪ Logout
+        </a>
 
-                <p>Joined: {{ user.created_at }}</p>
+    </aside>
 
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <div class="admin-topbar">
+
+            <div>
+                <h1>Manage Users</h1>
+
+                <p class="admin-subtitle">
+                    View and manage all registered FitTrack users.
+                </p>
             </div>
 
-            {% else %}
-
-            <p>No registered users found.</p>
-
-            {% endfor %}
+            <div class="admin-badge">
+                🛡️ ADMINISTRATOR
+            </div>
 
         </div>
 
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="admin-card">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- Users Table -->
+        <section class="admin-card">
+
+            <h2>👥 Registered Users</h2>
+
+            <p style="margin-bottom: 20px;">
+                Manage registered accounts and remove users when required.
+            </p>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Phone</th>
+                            <th>Joined Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr>
+
+                            <td>{{ user.full_name }}</td>
+
+                            <td>{{ user.username }}</td>
+
+                            <td>{{ user.phone }}</td>
+
+                            <td>{{ user.created_at }}</td>
+
+                            <td>
+                                <form
+                                    action="{{ url_for('delete_user', user_id=user.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+
+                                    <button type="submit" class="admin-btn admin-btn-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">No users registered yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
     </main>
+
+</div>
 
 </body>
 </html>

@@ -4,9 +4,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>FitTrack - Admin Login</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .password-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-box input {
+            width: 100%;
+            padding-right: 48px;
+            box-sizing: border-box;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Popup Design */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            border-top: 5px solid #dc2626;
+            animation: popupShow 0.3s ease;
+        }
+
+        .popup-icon {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .popup-box h3 {
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .popup-box p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .popup-close {
+            margin-top: 18px;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+        }
+
+        .popup-close:hover {
+            background: #444;
+        }
+
+        @keyframes popupShow {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
 </head>
 
 <body class="auth-page">
@@ -24,12 +112,32 @@
         <form action="/admin/login" method="POST">
 
             <label>Admin Username</label>
-            <input type="text" name="username"
-                   placeholder="Enter admin username" required>
+
+            <input type="text"
+                   name="username"
+                   placeholder="Enter admin username"
+                   autocomplete="username"
+                   required>
 
             <label>Password</label>
-            <input type="password" name="password"
-                   placeholder="Enter admin password" required>
+
+            <div class="password-box">
+
+                <input type="password"
+                       id="adminPassword"
+                       name="password"
+                       placeholder="Enter admin password"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="button"
+                        class="eye-btn"
+                        onclick="togglePassword()"
+                        aria-label="Show or hide password">
+                    👁
+                </button>
+
+            </div>
 
             <button type="submit" class="auth-button">
                 Login as Admin
@@ -42,6 +150,76 @@
         </p>
 
     </div>
+
+
+    <!-- Error Popup -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+
+                <div class="popup-overlay" id="messagePopup">
+
+                    <div class="popup-box">
+
+                        <div class="popup-icon">
+                            ❌
+                        </div>
+
+                        <h3>Login Failed!</h3>
+
+                        <p>{{ message }}</p>
+
+                        <button class="popup-close"
+                                type="button"
+                                onclick="closePopup()">
+                            OK
+                        </button>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <script>
+
+        // Show / Hide Password
+        function togglePassword() {
+
+            const field = document.getElementById("adminPassword");
+            const button = document.querySelector(".eye-btn");
+
+            if (field.type === "password") {
+                field.type = "text";
+                button.textContent = "🙈";
+            } else {
+                field.type = "password";
+                button.textContent = "👁";
+            }
+
+        }
+
+
+        // Close Popup
+        function closePopup() {
+
+            const popup = document.getElementById("messagePopup");
+
+            if (popup) {
+                popup.remove();
+            }
+
+        }
+
+
+        // Auto Close After 5 Seconds
+        setTimeout(closePopup, 5000);
+
+    </script>
 
 </body>
 </html>

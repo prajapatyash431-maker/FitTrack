@@ -186,7 +186,15 @@ def forgot_password():
 
             user = cursor.fetchone()
 
-            if user:
+            if not user:
+
+                flash(
+                    "Username or registered mobile number is incorrect!",
+                    "error"
+                )
+
+            else:
+
                 cursor.execute("""
                     SELECT id FROM password_reset_requests
                     WHERE user_id=%s AND status='Pending'
@@ -194,7 +202,15 @@ def forgot_password():
 
                 existing_request = cursor.fetchone()
 
-                if not existing_request:
+                if existing_request:
+
+                    flash(
+                        "Your recovery request is already pending!",
+                        "info"
+                    )
+
+                else:
+
                     cursor.execute("""
                         INSERT INTO password_reset_requests (user_id)
                         VALUES (%s)
@@ -202,19 +218,72 @@ def forgot_password():
 
                     conn.commit()
 
+                    flash(
+                        "Your password recovery request has been successfully submitted!",
+                        "success"
+                    )
+
         finally:
             cursor.close()
             conn.close()
-
-        flash(
-            "If your details are valid, your request has been submitted.",
-            "success"
-        )
 
         return redirect("/forgot-password")
 
     return render_template("forgot_password.html")
 
+@app.route("/recovery-status", methods=["GET", "POST"])
+def recovery_status():
+
+    recovery = None
+    reset_link = None
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        phone = request.form.get("phone", "").strip()
+
+        conn = get_user_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        try:
+            cursor.execute("""
+                SELECT pr.status, pr.reset_token, pr.token_expiry
+                FROM password_reset_requests pr
+                JOIN users u ON u.id = pr.user_id
+                WHERE u.username=%s AND u.phone=%s
+                ORDER BY pr.id DESC
+                LIMIT 1
+            """, (username, phone))
+
+            recovery = cursor.fetchone()
+
+            if recovery and recovery["status"] == "Approved":
+                if recovery["reset_token"] and recovery["token_expiry"]:
+                    cursor.execute("""
+                        SELECT id
+                        FROM password_reset_requests
+                        WHERE reset_token=%s AND token_expiry > NOW()
+                    """, (recovery["reset_token"],))
+
+                    if cursor.fetchone():
+                        reset_link = (
+                            request.host_url.rstrip("/")
+                            + "/reset-password/"
+                            + recovery["reset_token"]
+                        )
+
+        finally:
+            cursor.close()
+            conn.close()
+
+        if not recovery:
+            flash("No recovery request found for these details!", "error")
+
+    return render_template(
+        "recovery_status.html",
+        recovery=recovery,
+        reset_link=reset_link
+    )
 
 # =====================================
 # ADMIN RECOVERY REQUESTS
@@ -390,7 +459,7 @@ def reset_password(token):
                 UPDATE password_reset_requests
                 SET reset_token=NULL,
                     token_expiry=NULL,
-                    status='Rejected'
+                    status='Completed'
                 WHERE id=%s
             """, (data[0],))
 
@@ -423,7 +492,7 @@ def admin_users():
 
     try:
         cursor.execute("""
-            SELECT full_name, username, phone, created_at
+            SELECT id, full_name, username, phone, created_at
             FROM users
             ORDER BY id DESC
         """)
@@ -436,6 +505,74 @@ def admin_users():
 
     return render_template("admin_users.html", users=users)
 
+@app.route("/admin/delete-user/<int:user_id>", methods=["POST"])
+@admin_required
+def delete_user(user_id):
+
+    conn = get_user_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT id FROM users WHERE id=%s",
+            (user_id,)
+        )
+
+        user = cursor.fetchone()
+
+        if not user:
+            flash("User not found!", "error")
+            return redirect("/admin/users")
+
+        # Delete user's saved exercises
+        cursor.execute("""
+            DELETE FROM saved_exercises
+            WHERE user_id=%s
+        """, (user_id,))
+
+        # Delete running history
+        cursor.execute("""
+            DELETE FROM running_records
+            WHERE user_id=%s
+        """, (user_id,))
+
+        # Delete daily goals
+        cursor.execute("""
+            DELETE FROM daily_goals
+            WHERE user_id=%s
+        """, (user_id,))
+
+        # Delete user settings
+        cursor.execute("""
+            DELETE FROM user_settings
+            WHERE user_id=%s
+        """, (user_id,))
+
+        # Delete recovery requests
+        cursor.execute("""
+            DELETE FROM password_reset_requests
+            WHERE user_id=%s
+        """, (user_id,))
+
+        # Finally delete user
+        cursor.execute("""
+            DELETE FROM users
+            WHERE id=%s
+        """, (user_id,))
+
+        conn.commit()
+
+        flash("User deleted successfully!", "success")
+
+    except Exception:
+        conn.rollback()
+        flash("Unable to delete user. Please try again!", "error")
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect("/admin/users")
 
 # =====================================
 # ADMIN LOGOUT
@@ -673,7 +810,142 @@ def exercises():
         exercises=exercise_list
     )
 
+@app.route("/admin/exercises")
+@admin_required
+def admin_exercises():
 
+    conn = get_user_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                exercises.*,
+                users.full_name AS uploader_name,
+                users.username AS uploader_username
+            FROM exercises
+            LEFT JOIN users
+                ON exercises.uploaded_by = users.id
+            ORDER BY exercises.created_at DESC
+        """)
+
+        exercises = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "admin_exercises.html",
+        exercises=exercises
+    )
+
+@app.route("/admin/delete-exercise/<int:exercise_id>", methods=["POST"])
+@admin_required
+def delete_exercise(exercise_id):
+
+    conn = get_user_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT id FROM exercises WHERE id=%s",
+            (exercise_id,)
+        )
+
+        exercise = cursor.fetchone()
+
+        if not exercise:
+            flash("Exercise not found!", "error")
+            return redirect("/admin/exercises")
+
+        # Remove exercise from users' saved collections
+        cursor.execute("""
+            DELETE FROM saved_exercises
+            WHERE exercise_id=%s
+        """, (exercise_id,))
+
+        # Delete exercise
+        cursor.execute("""
+            DELETE FROM exercises
+            WHERE id=%s
+        """, (exercise_id,))
+
+        conn.commit()
+
+        flash("Exercise deleted successfully!", "success")
+
+    except Exception:
+        conn.rollback()
+        flash("Unable to delete exercise!", "error")
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect("/admin/exercises")
+
+@app.route("/delete-my-exercise/<int:exercise_id>", methods=["POST"])
+@login_required
+def delete_my_exercise(exercise_id):
+
+    conn = get_user_connection()
+    cursor = conn.cursor()
+
+    file_path = None
+
+    try:
+        cursor.execute("""
+            SELECT media_path
+            FROM exercises
+            WHERE id=%s AND uploaded_by=%s
+        """, (exercise_id, session["user_id"]))
+
+        exercise = cursor.fetchone()
+
+        if not exercise:
+            flash("Exercise not found or you are not authorized!", "error")
+            return redirect("/exercises")
+
+        file_path = exercise[0]
+
+        cursor.execute("""
+            DELETE FROM saved_exercises
+            WHERE exercise_id=%s
+        """, (exercise_id,))
+
+        cursor.execute("""
+            DELETE FROM exercises
+            WHERE id=%s AND uploaded_by=%s
+        """, (exercise_id, session["user_id"]))
+
+        conn.commit()
+
+        # Delete uploaded media file safely
+        if file_path:
+            full_path = os.path.realpath(
+                os.path.join(app.static_folder, file_path)
+            )
+
+            upload_folder = os.path.realpath(UPLOAD_FOLDER)
+
+            if (
+                os.path.commonpath([upload_folder, full_path]) == upload_folder
+                and os.path.isfile(full_path)
+            ):
+                os.remove(full_path)
+
+        flash("Your exercise deleted successfully!", "success")
+
+    except Exception:
+        conn.rollback()
+        flash("Unable to delete exercise!", "error")
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect("/exercises")
 # =====================================
 # UPLOAD EXERCISE
 # =====================================
@@ -725,7 +997,6 @@ def upload_exercise():
         elif media_type == "link":
 
             video_link = request.form.get("video_link", "").strip()
-
             parsed_link = urlparse(video_link)
 
             if (
@@ -745,21 +1016,26 @@ def upload_exercise():
         try:
             cursor.execute("""
                 INSERT INTO exercises
-                (exercise_name, category, media_type, media_path, video_link)
-                VALUES (%s, %s, %s, %s, %s)
+                (exercise_name, category, media_type, media_path,
+                 video_link, uploaded_by)
+                VALUES (%s, %s, %s, %s, %s, %s)
             """, (
                 name,
                 category,
                 media_type,
                 media_path,
-                video_link
+                video_link,
+                session["user_id"]
             ))
 
             conn.commit()
 
         except Exception:
+            conn.rollback()
+
             if saved_file_path and os.path.exists(saved_file_path):
                 os.remove(saved_file_path)
+
             raise
 
         finally:
@@ -770,7 +1046,6 @@ def upload_exercise():
         return redirect("/exercises")
 
     return render_template("upload_exercise.html")
-
 
 # =====================================
 # SAVE EXERCISE
@@ -792,14 +1067,32 @@ def save_exercise(exercise_id):
             WHERE id=%s
         """, (session["user_id"], exercise_id))
 
+        if cursor.rowcount > 0:
+            flash("Exercise saved successfully! ⭐", "success")
+        else:
+            cursor.execute(
+                "SELECT id FROM exercises WHERE id=%s",
+                (exercise_id,)
+            )
+
+            exercise = cursor.fetchone()
+
+            if exercise:
+                flash("Exercise is already in your collection!", "error")
+            else:
+                flash("Exercise not found!", "error")
+
         conn.commit()
+
+    except Exception:
+        conn.rollback()
+        flash("Unable to save exercise. Please try again!", "error")
 
     finally:
         cursor.close()
         conn.close()
 
     return redirect("/exercises")
-
 
 # =====================================
 # MY EXERCISES
@@ -851,7 +1144,16 @@ def remove_exercise(exercise_id):
             WHERE user_id=%s AND exercise_id=%s
         """, (session["user_id"], exercise_id))
 
+        if cursor.rowcount > 0:
+            flash("Exercise removed from your collection!", "success")
+        else:
+            flash("Exercise was not found in your collection!", "error")
+
         conn.commit()
+
+    except Exception:
+        conn.rollback()
+        flash("Unable to remove exercise!", "error")
 
     finally:
         cursor.close()
@@ -1316,7 +1618,7 @@ def change_password():
             conn.close()
 
         flash("Password changed successfully!", "success")
-        return redirect("/settings")
+        return redirect("/change-password")
 
     return render_template("change_password.html")
 
