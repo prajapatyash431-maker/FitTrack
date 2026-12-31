@@ -997,7 +997,11 @@ def upload_exercise():
             flash("Please enter exercise name!", "error")
             return redirect("/upload-exercise")
 
-        if category not in ["Ground Exercise", "Home Exercise"]:
+        if category not in [
+            "Indoor Exercise",
+            "Outdoor Exercise",
+            "Gym Exercise"
+        ]:
             flash("Invalid exercise category!", "error")
             return redirect("/upload-exercise")
 
@@ -1283,6 +1287,68 @@ def running():
         round_distance=default_distance
     )
 
+# =====================================
+# RUNNING HISTORY
+# =====================================
+
+@app.route("/history")
+@login_required
+def running_history():
+
+    conn = get_user_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        # Fetch all running records
+        cursor.execute("""
+            SELECT *
+            FROM running_records
+            WHERE user_id=%s
+            ORDER BY running_date DESC, id DESC
+        """, (session["user_id"],))
+
+        records = cursor.fetchall()
+
+        # Calculate total distance and rounds
+        cursor.execute("""
+            SELECT
+                COALESCE(SUM(rounds), 0) AS total_rounds,
+                COALESCE(
+                    SUM(rounds * round_distance), 0
+                ) AS total_distance
+            FROM running_records
+            WHERE user_id=%s
+            AND is_rest_day=FALSE
+        """, (session["user_id"],))
+
+        stats = cursor.fetchone()
+
+        # Calculate active running days
+        cursor.execute("""
+            SELECT COUNT(DISTINCT running_date) AS active_days
+            FROM running_records
+            WHERE user_id=%s
+            AND is_rest_day=FALSE
+            AND rounds > 0
+        """, (session["user_id"],))
+
+        active = cursor.fetchone()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    total_distance = stats["total_distance"] / 1000
+    total_rounds = stats["total_rounds"]
+    active_days = active["active_days"]
+
+    return render_template(
+        "history.html",
+        records=records,
+        total_distance=total_distance,
+        total_rounds=total_rounds,
+        active_days=active_days
+    )
 
 # =====================================
 # EDIT RUNNING RECORD
@@ -1406,82 +1472,6 @@ def delete_running(record_id):
 
     flash("Running record deleted successfully!", "success")
     return redirect("/history")
-
-
-# =====================================
-# DAILY GOALS
-# =====================================
-
-@app.route("/goals", methods=["GET", "POST"])
-@login_required
-def goals():
-
-    conn = get_user_connection()
-    cursor = conn.cursor(dictionary=True)
-
-    try:
-        if request.method == "POST":
-
-            try:
-                running_goal = float(
-                    request.form.get("running_goal", "")
-                )
-
-                exercise_goal = int(
-                    request.form.get("exercise_goal", "")
-                )
-
-            except (ValueError, TypeError):
-                flash("Please enter valid goals!", "error")
-                return redirect("/goals")
-
-            if (
-                running_goal < 0
-                or exercise_goal < 0
-                or running_goal > 9999
-                or exercise_goal > 999999
-            ):
-                flash("Please enter reasonable goal values!", "error")
-                return redirect("/goals")
-
-            cursor.execute("""
-                INSERT INTO daily_goals
-                (user_id, running_goal, exercise_goal)
-                VALUES (%s, %s, %s)
-                ON DUPLICATE KEY UPDATE
-                running_goal=VALUES(running_goal),
-                exercise_goal=VALUES(exercise_goal)
-            """, (
-                session["user_id"],
-                running_goal,
-                exercise_goal
-            ))
-
-            conn.commit()
-
-        cursor.execute("""
-            SELECT *
-            FROM daily_goals
-            WHERE user_id=%s
-        """, (session["user_id"],))
-
-        goals_data = cursor.fetchone()
-
-    finally:
-        cursor.close()
-        conn.close()
-
-    if not goals_data:
-        goals_data = {
-            "running_goal": 2,
-            "exercise_goal": 30
-        }
-
-    return render_template(
-        "goals.html",
-        running_goal=goals_data["running_goal"],
-        exercise_goal=goals_data["exercise_goal"]
-    )
 
 
 # =====================================
